@@ -1,0 +1,41 @@
+# Environment variables and secrets
+.env
+.env.local
+.env.*.local
+*.env
+
+# Local Storage and Uploads
+storage/documents/*
+!storage/documents/.gitkeep
+storage/logs/*
+!storage/logs/.gitkeep
+
+# ChromaDB local vector storage
+ai-service/chroma_data/*
+!ai-service/chroma_data/.gitkeep
+
+# Python cache and virtual environment
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+ENV/
+
+# Testing and development scratch
+tests/test_exploit.*
+*.log
+*.tmp
+
+# Operating system files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# IDE files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace

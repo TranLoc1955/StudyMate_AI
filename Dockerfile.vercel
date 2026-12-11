@@ -1,0 +1,36 @@
+# ==============================================================================
+# StudyMate AI - Official Vercel Container Runtime Dockerfile
+# Target: Vercel Fluid Compute Container (Dockerfile.vercel)
+# ==============================================================================
+
+FROM php:8.2-cli-alpine
+
+# Install system dependencies and PHP extensions
+RUN apk add --no-cache \
+    curl \
+    libzip-dev \
+    libpng-dev \
+    oniguruma-dev \
+    bash \
+    && docker-php-ext-install -j$(nproc) \
+    pdo_mysql \
+    mbstring \
+    zip \
+    fileinfo
+
+# Set working directory
+WORKDIR /app
+
+# Copy application source code
+COPY . /app
+
+# Ensure storage directories exist and have write permissions
+RUN mkdir -p /app/storage/documents /app/storage/logs \
+    && chmod -R 777 /app/storage
+
+# Default port for Vercel Container deployment is 80 (or $PORT)
+ENV PORT=80
+EXPOSE 80 3000
+
+# Start PHP built-in web server listening to $PORT
+CMD ["sh", "-c", "php -S 0.0.0.0:${PORT:-80} -t public public/index.php"]

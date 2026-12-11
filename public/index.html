@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyMate AI – Your Personal Intelligent Learning Workspace</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23000'/><text x='16' y='21' font-size='14' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23fff'>SM</text></svg>">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ========================================================================= -->
+  <!-- AUTHENTICATION PORTAL VIEW (LOGIN / REGISTER / PASSWORD RECOVERY)          -->
+  <!-- ========================================================================= -->
+  <div id="auth-view" class="auth-wrapper" style="display: none;">
+    <!-- Left Architectural Showcase Panel -->
+    <aside class="auth-showcase">
+      <div class="auth-showcase-top">
+        <div class="brand-logo" style="cursor: pointer;" onclick="app.showLanding(true)">
+          StudyMate AI<span class="dot"></span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="app.showLanding(true)">
+          ← Khám phá Trang chủ
+        </button>
+      </div>
+
+      <div class="auth-showcase-body">
+        <div class="auth-kicker">
+          <span>●</span> Minimalist Monochrome Learning Workspace
+        </div>
+        <h1 class="auth-showcase-title">
+          Không gian học tập AI<br>trích dẫn chuẩn giáo trình.
+        </h1>
+        <p class="auth-showcase-desc">
+          Tải lên mọi giáo trình hoặc đề thi PDF/Word thuộc bất kỳ ngành học nào (Kinh tế, Ngoại ngữ, Luật, Y dược, Kỹ thuật...) để bóc đề thi thử, hỏi đáp trích dẫn nguồn và ôn tập SM-2.
+        </p>
+
+        <div class="auth-preview-card">
+          <div class="auth-preview-meta">
+            <span>RAG &amp; EXAM IMPORT VERIFIED</span>
+            <span class="badge badge-black">Đa ngành • Azota-ready</span>
+          </div>
+          <div class="auth-preview-quote">
+            “Tải file đề Word/PDF 50 câu → tự nhận diện câu hỏi A/B/C/D, thi thử có trộn đề, giải thích đáp án và đẩy câu sai sang Flashcards SM-2.”
+          </div>
+          <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+            <span class="badge">✓ Bóc đề PDF/DOCX</span>
+            <span class="badge">✓ Học mọi chuyên ngành</span>
+          </div>
+        </div>
+
+        <div class="auth-preview-pills">
+          <div class="auth-mini-stat">
+            <strong>RAG + ChromaDB</strong>
+            <span>Hỏi đáp bám sát tài liệu</span>
+          </div>
+          <div class="auth-mini-stat">
+            <strong>SM-2 Flashcards</strong>
+            <span>Ghi nhớ dài hạn khoa học</span>
+          </div>
+          <div class="auth-mini-stat">
+            <strong>Pomodoro & Lộ trình</strong>
+            <span>Quản trị tiến độ cá nhân</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-accounts-box">
+        <div class="demo-accounts-header">
+          <span>Tài khoản kiểm thử nhanh (1-Click Autofill)</span>
+          <span class="badge">Mật khẩu chung: StudyMate@2026</span>
+        </div>
+        <div class="demo-account-grid">
+          <button type="button" class="demo-fill-btn" onclick="app.fillDemoCredentials('student')">
+            <span class="demo-fill-role">Sinh viên (Student Workspace) →</span>
+            <span class="demo-fill-email">student@studymate.ai</span>
+          </button>
+          <button type="button" class="demo-fill-btn" onclick="app.fillDemoCredentials('admin')">
+            <span class="demo-fill-role">Quản trị viên (Admin Portal) →</span>
+            <span class="demo-fill-email">admin@studymate.ai</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Authentication Workspace -->
+    <main class="auth-panel">
+      <div class="auth-mobile-header">
+        <div class="brand-logo" style="font-size: 1.15rem;">
+          StudyMate AI<span class="dot"></span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="app.showLanding(true)">
+          Trang chủ
+        </button>
+      </div>
+
+      <div class="auth-card">
+        <!-- Segmented Tab Switcher -->
+        <div id="auth-tabs-bar" class="auth-tabs" role="tablist">
+          <button type="button" id="tab-btn-login" class="auth-tab-btn active" role="tab" onclick="app.switchAuthTab('login')">
+            Đăng nhập
+          </button>
+          <button type="button" id="tab-btn-register" class="auth-tab-btn" role="tab" onclick="app.switchAuthTab('register')">
+            Đăng ký tài khoản
+          </button>
+        </div>
+
+        <!-- TAB 1: LOGIN -->
+        <section id="auth-tab-login">
+          <div class="auth-form-header">
+            <h2>Chào mừng trở lại</h2>
+            <p>Đăng nhập để tiếp tục học tập trên không gian cá nhân của bạn.</p>
+          </div>
+
+          <div id="login-error-box" class="auth-alert error" role="alert"></div>
+
+          <form id="login-form" onsubmit="app.handleLogin(event)">
+            <div class="form-group">
+              <label for="login-email">Email sinh viên / quản trị</label>
+              <div class="input-with-icon">
+                <span class="input-icon-left" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                </span>
+                <input type="email" id="login-email" class="form-control" placeholder="name@studymate.ai" autocomplete="email" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="login-password">Mật khẩu</label>
+              <div class="input-with-icon">
+                <span class="input-icon-left" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <input type="password" id="login-password" class="form-control has-right-btn" placeholder="Nhập mật khẩu của bạn" autocomplete="current-password" required>
+                <button type="button" class="password-toggle-btn" onclick="app.togglePasswordVisibility('login-password', this)" aria-label="Hiện hoặc ẩn mật khẩu">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="auth-meta-row">
+              <span class="text-muted" style="font-size: 0.78rem;">Bảo mật qua Token & Session</span>
+              <button type="button" class="auth-link-btn" onclick="app.switchAuthTab('forgot')">
+                Quên mật khẩu?
+              </button>
+            </div>
+
+            <button type="submit" id="login-submit-btn" class="btn btn-primary auth-submit-btn">
+              Đăng nhập vào Workspace →
+            </button>
+          </form>
+
+          <div class="auth-card-footer">
+            Chưa có tài khoản StudyMate AI?
+            <button type="button" class="auth-link-btn" onclick="app.switchAuthTab('register')">Đăng ký miễn phí ngay</button>
+          </div>
+        </section>
+
+        <!-- TAB 2: REGISTER -->
+        <section id="auth-tab-register" style="display: none;">
+          <div class="auth-form-header">
+            <h2>Tạo Workspace miễn phí</h2>
+            <p>Khởi tạo tài khoản sinh viên chỉ trong vài giây.</p>
+          </div>
+
+          <div id="register-error-box" class="auth-alert error" role="alert"></div>
+
+          <form id="register-form" onsubmit="app.handleRegister(event)">
+            <div class="form-group">
+              <label for="reg-name">Họ và tên</label>
+              <div class="input-with-icon">
+                <span class="input-icon-left" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </span>
+                <input type="text" id="reg-name" class="form-control" placeholder="Ví dụ: Nguyễn Văn An" minlength="2" maxlength="100" autocomplete="name" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-email">Email sinh viên / cá nhân</label>
+              <div class="input-with-icon">
+                <span class="input-icon-left" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                </span>
+                <input type="email" id="reg-email" class="form-control" placeholder="student@example.edu.vn" maxlength="191" autocomplete="email" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-password">Mật khẩu (tối thiểu 8 ký tự)</label>
+              <div class="input-with-icon">
+                <span class="input-icon-left" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <input type="password" id="reg-password" class="form-control has-right-btn" placeholder="••••••••" minlength="8" maxlength="64" autocomplete="new-password" oninput="app.updatePasswordStrength(); app.updateConfirmMatch();" required>
+                <button type="button" class="password-toggle-btn" onclick="app.togglePasswordVisibility('reg-password', this)" aria-label="Hiện hoặc ẩn mật khẩu">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <div class="strength-meter-wrap">
+                <div class="strength-bars" id="reg-strength-bars">
+                  <div class="strength-bar"></div>
+                  <div class="strength-bar"></div>
+                  <div class="strength-bar"></div>
+                  <div class="strength-bar"></div>
+                </div>
+                <div class="strength-text">
+                  <span>Độ mạnh: <strong id="reg-strength-label">Chưa nhập</strong></span>
+                  <span>Ít nhất 8 ký tự</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-confirm">Xác nhận mật khẩu</label>
+              <div class="input-with-icon">
+                <span class="input-icon-left" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </span>
+                <input type="password" id="reg-confirm" class="form-control has-right-btn" placeholder="Nhập lại mật khẩu" minlength="8" maxlength="64" autocomplete="new-password" oninput="app.updateConfirmMatch()" required>
+                <button type="button" class="password-toggle-btn" onclick="app.togglePasswordVisibility('reg-confirm', this)" aria-label="Hiện hoặc ẩn mật khẩu xác nhận">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <div id="reg-match-hint" style="font-size: 0.75rem; margin-top: 0.3rem; min-height: 1rem;"></div>
+            </div>
+
+            <button type="submit" id="register-submit-btn" class="btn btn-primary auth-submit-btn" style="margin-top: 0.25rem;">
+              Tạo tài khoản miễn phí →
+            </button>
+          </form>
+
+          <div class="auth-card-footer">
+            Đã có tài khoản?
+            <button type="button" class="auth-link-btn" onclick="app.switchAuthTab('login')">Đăng nhập ngay</button>
+          </div>
+        </section>
+
+        <!-- TAB 3: FORGOT & RESET PASSWORD -->
+        <section id="auth-tab-forgot" style="display: none;">
+          <div style="margin-bottom: 1rem;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="app.switchAuthTab('login')">
+              ← Quay lại Đăng nhập
+            </button>
+          </div>
+
+          <div class="auth-form-header">
+            <h2>Khôi phục mật khẩu</h2>
+            <p>Nhập email đã đăng ký để nhận mã đặt lại mật khẩu an toàn.</p>
+          </div>
+
+          <div id="forgot-feedback-box" class="auth-alert info" role="status"></div>
+
+          <form id="forgot-request-form" onsubmit="app.handleForgotPassword(event)">
+            <div class="form-group">
+              <label for="forgot-email">Email tài khoản</label>
+              <div class="input-with-icon">
+                <span class="input-icon-left" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                </span>
+                <input type="email" id="forgot-email" class="form-control" placeholder="student@studymate.ai" required>
+              </div>
+            </div>
+
+            <button type="submit" id="forgot-submit-btn" class="btn btn-primary auth-submit-btn">
+              Tạo mã khôi phục mật khẩu
+            </button>
+          </form>
+
+          <form id="forgot-reset-form" onsubmit="app.handleResetPassword(event)" style="display: none; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color);">
+            <div class="form-group">
+              <label for="reset-token">Mã khôi phục (Reset Token)</label>
+              <input type="text" id="reset-token" class="form-control" style="font-family: var(--font-mono); font-size: 0.82rem;" placeholder="Dán mã khôi phục" required>
+            </div>
+            <div class="form-group">
+              <label for="reset-password">Mật khẩu mới (tối thiểu 8 ký tự)</label>
+              <div class="input-with-icon">
+                <span class="input-icon-left" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <input type="password" id="reset-password" class="form-control has-right-btn" placeholder="••••••••" minlength="8" maxlength="64" required>
+                <button type="button" class="password-toggle-btn" onclick="app.togglePasswordVisibility('reset-password', this)" aria-label="Hiện hoặc ẩn mật khẩu mới">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="reset-confirm">Xác nhận mật khẩu mới</label>
+              <input type="password" id="reset-confirm" class="form-control" placeholder="••••••••" minlength="8" maxlength="64" required>
+            </div>
+            <button type="submit" id="reset-submit-btn" class="btn btn-primary auth-submit-btn">
+              Cập nhật mật khẩu mới →
+            </button>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- PUBLIC WEBSITE / LANDING PAGE VIEW                                         -->
+  <!-- ========================================================================= -->
+  <div id="landing-view" style="display: none;">
+    <!-- Navbar -->
+    <header class="navbar">
+      <div class="brand-logo">
+        StudyMate AI<span class="dot"></span>
+      </div>
+      <nav class="nav-links">
+        <a href="#features">Tính năng cốt lõi</a>
+        <a href="#ai-demo">AI Demo trực tiếp</a>
+        <a href="#about">Kiến trúc RAG</a>
+      </nav>
+      <div style="display: flex; gap: 0.5rem; align-items: center;">
+        <button class="btn btn-outline btn-sm" onclick="app.showAuth('login')">Đăng nhập</button>
+        <button class="btn btn-primary btn-sm" onclick="app.showAuth('register')">Bắt đầu miễn phí</button>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <main>
+      <section class="hero-section">
+        <div class="hero-pill">
+          ⚡ Nền tảng Trợ lý Học tập AI Thông minh & Cá nhân hóa
+        </div>
+        <h1 class="hero-title">
+          Học tập thông minh hơn với<br>không gian AI dành riêng cho bạn
+        </h1>
+        <p class="hero-subtitle">
+          StudyMate AI kết hợp RAG với giáo trình đại học, tự động trích dẫn số trang chính xác, tạo đề trắc nghiệm tức thì, phương pháp ôn tập ngắt quãng SM-2 và quản lý năng suất tập trung.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="app.showAuth('register')">
+            Tạo Workspace miễn phí →
+          </button>
+          <a href="#ai-demo" class="btn btn-secondary">
+            Thử nghiệm AI Demo
+          </a>
+        </div>
+
+        <!-- AI Demo Box -->
+        <div id="ai-demo" class="ai-demo-box">
+          <div class="ai-demo-header">
+            <div>
+              <strong style="font-size: 0.95rem;">Trải nghiệm AI Hỏi đáp Kiến thức (Demo)</strong>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Không cần đăng nhập • Giới hạn 5 lượt/ngày</div>
+            </div>
+            <span id="ai-demo-quota" class="badge badge-black">Còn lại 5/5 lượt hôm nay</span>
+          </div>
+
+          <div class="ai-demo-input-row">
+            <input 
+              type="text" 
+              id="ai-demo-input" 
+              class="form-control" 
+              placeholder="Ví dụ: Quy luật cung cầu là gì? Hoặc cách ôn từ vựng TOEIC bằng SM-2..."
+              onkeydown="if(event.key==='Enter') app.sendAiDemo()"
+            >
+            <button class="btn btn-primary" onclick="app.sendAiDemo()">
+              Tra cứu AI
+            </button>
+          </div>
+
+          <div id="ai-demo-output" class="ai-demo-output">
+            <span class="text-muted">Nhập câu hỏi học thuật ở trên để trải nghiệm khả năng tóm tắt và giải thích tức thì của StudyMate AI.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features Grid -->
+      <section id="features" style="max-width: 1100px; margin: 4rem auto 2rem; padding: 0 1.5rem;">
+        <div style="text-align: center; margin-bottom: 2.5rem;">
+          <h2 style="font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em;">Mọi công cụ bạn cần để dẫn đầu kỳ thi</h2>
+          <p class="text-muted" style="margin-top: 0.5rem;">Được thiết kế theo tiêu chuẩn Minimalist SaaS Monochrome, không gây phân tâm khi học.</p>
+        </div>
+
+        <div class="features-grid">
+          <div class="card">
+            <div style="font-size: 1.5rem; margin-bottom: 0.75rem;">📚</div>
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">Thư viện Tri thức RAG</h3>
+            <p class="text-muted" style="font-size: 0.875rem; line-height: 1.5;">
+              Tải lên PDF, DOCX, PPTX. Hệ thống tự động phân trang, chunking và embedding vector với ChromaDB.
+            </p>
+          </div>
+
+          <div class="card">
+            <div style="font-size: 1.5rem; margin-bottom: 0.75rem;">🤖</div>
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">3 Chế độ Trợ lý AI</h3>
+            <p class="text-muted" style="font-size: 0.875rem; line-height: 1.5;">
+              Hỏi đáp kiến thức tổng quát, tra cứu đối chiếu đúng từng trang giáo trình hoặc gia sư giải bài tập step-by-step.
+            </p>
+          </div>
+
+          <div class="card">
+            <div style="font-size: 1.5rem; margin-bottom: 0.75rem;">🎯</div>
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">Smart Quiz Sinh tự động</h3>
+            <p class="text-muted" style="font-size: 0.875rem; line-height: 1.5;">
+              AI tự động đọc tài liệu và sinh bộ câu hỏi trắc nghiệm theo độ khó, bấm giờ thi thật và giải thích cặn kẽ từng đáp án.
+            </p>
+          </div>
+
+          <div class="card">
+            <div style="font-size: 1.5rem; margin-bottom: 0.75rem;">🧠</div>
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">Flashcards Thuật toán SM-2</h3>
+            <p class="text-muted" style="font-size: 0.875rem; line-height: 1.5;">
+              Ôn tập ngắt quãng (Spaced Repetition) với thuật toán SuperMemo-2, giúp ghi nhớ lâu dài các khái niệm học phần phức tạp.
+            </p>
+          </div>
+
+          <div class="card">
+            <div style="font-size: 1.5rem; margin-bottom: 0.75rem;">⏱️</div>
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">Pomodoro & Kế hoạch Focus</h3>
+            <p class="text-muted" style="font-size: 0.875rem; line-height: 1.5;">
+              Bộ đếm thời gian Pomodoro khoa học kết hợp quản lý Task Deadline và ghi chú nhanh dạng Markdown cho mỗi bài giảng.
+            </p>
+          </div>
+
+          <div class="card">
+            <div style="font-size: 1.5rem; margin-bottom: 0.75rem;">📈</div>
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">AI Lộ trình & Báo cáo Điểm yếu</h3>
+            <p class="text-muted" style="font-size: 0.875rem; line-height: 1.5;">
+              Phân tích biểu đồ học tập 7 ngày, phát hiện chủ đề bị điểm thấp và tự động tạo 4 cột mốc lộ trình để cải thiện.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Architecture Callout -->
+      <section id="about" style="max-width: 1100px; margin: 3rem auto 5rem; padding: 0 1.5rem;">
+        <div class="card" style="padding: 2.5rem; background: var(--bg-secondary);">
+          <div style="display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; justify-content: space-between;">
+            <div style="max-width: 600px;">
+              <span class="badge badge-black" style="margin-bottom: 0.5rem;">Kiến trúc RAG minh bạch</span>
+              <h3 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 0.5rem;">Không hallucination. Trích dẫn chính xác giáo trình.</h3>
+              <p class="text-muted" style="font-size: 0.9rem; line-height: 1.6;">
+                Mỗi câu trả lời dựa trên tài liệu đều đính kèm trích dẫn số trang thực tế. Nếu câu hỏi vượt ngoài phạm vi tài liệu, StudyMate AI chủ động cảnh báo nguồn tri thức mở để bạn luôn nắm quyền kiểm soát.
+              </p>
+            </div>
+            <div>
+              <button class="btn btn-primary" onclick="app.showAuth('register')">Đăng ký tham gia ngay</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer style="border-top: 1px solid var(--border-color); padding: 2rem 1.5rem; text-align: center; font-size: 0.825rem; color: var(--text-muted);">
+      <div style="max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+        <div><strong>StudyMate AI</strong> — Your Personal Intelligent Learning Workspace</div>
+        <div>Mô hình MVC PHP 8.1 thuần • Python FastAPI Microservice • ChromaDB Vector Store</div>
+        <div>© 2026 StudyMate AI. All rights reserved.</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- STUDENT WORKSPACE VIEW                                                     -->
+  <!-- ========================================================================= -->
+  <div id="workspace-view" class="workspace-wrapper" style="display: none;">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-logo" style="font-size: 1.15rem;">
+          StudyMate AI<span class="dot"></span>
+        </div>
+        <span id="user-role-badge" class="badge">Student</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-item active" data-view="dashboard" onclick="app.switchView('dashboard')">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#1f1f1f"><path d="M6,19H9V13h6v6h3V10L12,5.5L6,10v9ZM4,21V9l8-6l8,6V21H13V15H11v6H4Zm8-8.75Z"/></svg>
+          <span>Tổng quan</span>
+        </div>
+        <div class="nav-item" data-view="library" onclick="app.switchView('library')">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#1f1f1f"><path d="M14,9.9V8.2q0.83-0.35 1.69-0.52T17.5,7.5q0.65,0 1.28,0.1T20,7.85v1.6q-0.6-0.22-1.21-0.34T17.5,9q-0.95,0-1.82,0.24Q14.8,9.48 14,9.9Zm0,5.5V13.7q0.83-0.35 1.69-0.53T17.5,13q0.65,0 1.28,0.1T20,13.35v1.6q-0.6-0.22-1.21-0.34T17.5,14.5q-0.95,0-1.82,0.22T14,15.4Zm0-2.75v-1.7q0.83-0.35 1.69-0.53t1.81-0.17q0.65,0 1.28,0.1T20,10.6v1.6q-0.6-0.22-1.21-0.34T17.5,11.75q-0.95,0-1.82,0.24Q14.8,12.23 14,12.65ZM6.5,16q1.18,0 2.29,0.26T11,17.05V7.2Q9.98,6.6 8.83,6.3T6.5,6Q5.6,6 4.71,6.18T3,6.7v9.9q0.88-0.3 1.74-0.45T6.5,16ZM13,17.05q1.1-0.53 2.21-0.79T17.5,16q0.9,0 1.76,0.15T21,16.6V6.7q-0.82-0.35-1.71-0.52T17.5,6q-1.18,0-2.32,0.3T13,7.2v9.85ZM12,20q-1.2-0.95-2.6-1.48T6.5,18q-1.05,0-2.06,0.27T2.5,19.05q-0.52,0.27-1.01-0.03Q1,18.73 1,18.15V6.1Q1,5.82 1.14,5.57Q1.28,5.32 1.55,5.2Q2.7,4.6 3.95,4.3T6.5,4Q7.95,4 9.34,4.38T12,5.5q1.28-0.75 2.66-1.13T17.5,4q1.3,0 2.55,0.3t2.4,0.9q0.27,0.13 0.41,0.38T23,6.1V18.15q0,0.58-0.49,0.88q-0.49,0.3-1.01,0.03q-0.92-0.5-1.94-0.78T17.5,18q-1.5,0-2.9,0.52T12,20ZM7,11.65Z"/></svg>          <span>Thư viện Tri thức</span>
+        </div>
+        <div class="nav-item" data-view="assistant" onclick="app.switchView('assistant')">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#1f1f1f"><path d="M10.6,16.2l7.05-7.05l-1.4-1.4L10.6,13.4L7.75,10.55l-1.4,1.4L10.6,16.2ZM5,21q-0.83,0-1.41-0.59T3,19V5Q3,4.17 3.59,3.59T5,3H19q0.83,0 1.41,0.59T21,5V19q0,0.82-0.59,1.41T19,21H5Zm0-2H19V5H5V19ZM5,5V19V5Z"/></svg>
+          <span>Trợ lý Học tập AI</span>
+        </div>
+        <div class="nav-item" data-view="quiz" onclick="app.switchView('quiz')">
+          <span>🎯</span>
+          <span>Trắc nghiệm Quiz</span>
+        </div>
+        <div class="nav-item" data-view="flashcards" onclick="app.switchView('flashcards')">
+          <span>🧠</span>
+          <span>Flashcards SM-2</span>
+        </div>
+        <div class="nav-item" data-view="productivity" onclick="app.switchView('productivity')">
+          <span>⏱️</span>
+          <span>Năng suất & Pomodoro</span>
+        </div>
+        <div class="nav-item" data-view="roadmaps" onclick="app.switchView('roadmaps')">
+          <span>📈</span>
+          <span>Mục tiêu & Lộ trình</span>
+        </div>
+        <div class="nav-item" data-view="settings" onclick="app.switchView('settings')">
+          <span>⚙️</span>
+          <span>Cài đặt & Tích hợp</span>
+        </div>
+        <div class="nav-item" id="nav-item-admin" data-view="admin" onclick="app.switchView('admin')" style="display: none; border-top: 1px dashed var(--border-color); margin-top: 0.5rem; padding-top: 0.75rem;">
+          <span>🛡️</span>
+          <span>Quản trị viên</span>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+          <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px;">
+            <div id="user-display-name" style="font-weight: 600; font-size: 0.85rem;">Sinh viên</div>
+            <div style="font-size: 0.7rem; color: var(--text-muted);">Tài khoản hoạt động</div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="app.handleLogout()" title="Đăng xuất">
+            Thoát
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <h1 id="current-view-title" style="font-size: 1.15rem; font-weight: 700; margin: 0;">
+          Không gian học tập cá nhân
+        </h1>
+
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <!-- Notification Bell -->
+          <div style="position: relative;">
+            <button class="btn btn-secondary btn-sm" onclick="app.toggleNotifications()" style="position: relative;">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#1f1f1f"><path d="M4,19V17H6V10Q6,7.93 7.25,6.31T10.5,4.2V3.5q0-0.63 0.44-1.06T12,2t1.06,0.44T13.5,3.5V4.2q2,0.5 3.25,2.11T18,10v7h2v2H4Zm8-7.5ZM12,22q-0.82,0-1.41-0.59T10,20h4q0,0.82-0.59,1.41T12,22ZM8,17h8V10q0-1.65-1.17-2.82T12,6T9.18,7.18T8,10v7Z"/></svg> <span id="unread-notif-count" class="badge badge-black" style="display: none; margin-left: 2px;">0</span>
+            </button>
+
+            <!-- Notifications Drawer / Popover -->
+            <div id="notifications-popover" class="card" style="display: none; position: absolute; right: 0; top: calc(100% + 8px); width: 320px; z-index: 1000; box-shadow: var(--shadow-md); padding: 0.75rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 0.5rem;">
+                <span style="font-weight: 700; font-size: 0.85rem;">Thông báo mới</span>
+                <button class="btn btn-outline btn-sm" style="font-size: 0.7rem; padding: 0.15rem 0.4rem;" onclick="app.markAllNotifsRead()">Đọc tất cả</button>
+              </div>
+              <div id="notif-items-list" style="max-height: 250px; overflow-y: auto;">
+                <div class="text-muted" style="padding: 1rem; text-align: center; font-size: 0.8rem;">Đang tải thông báo...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- View Container -->
+      <div class="view-container">
+
+        <!-- =================================================================== -->
+        <!-- PANEL: DASHBOARD                                                    -->
+        <!-- =================================================================== -->
+        <section id="panel-dashboard" class="view-panel">
+          <!-- 4 Stat Cards -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+            <div class="card">
+              <div class="text-muted" style="font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Tổng giờ học</div>
+              <div id="stat-study-hours" style="font-size: 1.8rem; font-weight: 800; margin-top: 0.25rem;">0h</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Ghi nhận từ Pomodoro</div>
+            </div>
+            <div class="card">
+              <div class="text-muted" style="font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Điểm Quiz trung bình</div>
+              <div id="stat-quiz-score" style="font-size: 1.8rem; font-weight: 800; margin-top: 0.25rem;">0%</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Đánh giá qua các bài thi</div>
+            </div>
+            <div class="card">
+              <div class="text-muted" style="font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Nhiệm vụ cần hoàn thành</div>
+              <div style="font-size: 1.8rem; font-weight: 800; margin-top: 0.25rem;">
+                <span id="stat-tasks-pending">0</span> <span style="font-size: 1rem; font-weight: 400; color: var(--text-muted);">/ <span id="stat-tasks-total">0</span></span>
+              </div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Study Planner & Deadline</div>
+            </div>
+            <div class="card">
+              <div class="text-muted" style="font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Điểm yếu cần chú ý</div>
+              <div id="dashboard-weak-topics" style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem;">
+                <span class="text-muted" style="font-size: 0.8rem;">Đang phân tích...</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7-Day Chart & Quick Actions -->
+          <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <strong style="font-size: 0.95rem;">Thời lượng tập trung 7 ngày gần nhất (Phút)</strong>
+                <span class="badge">Biểu đồ thời gian thực</span>
+              </div>
+              <div id="dashboard-study-chart" style="display: flex; align-items: flex-end; justify-content: space-between; height: 140px; padding: 0.5rem 0;">
+                <div class="text-muted" style="text-align: center; width: 100%;">Đang tải biểu đồ...</div>
+              </div>
+            </div>
+
+            <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <strong style="font-size: 0.95rem; margin-bottom: 0.5rem; display: block;">Lối tắt tác vụ nhanh</strong>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                  <button class="btn btn-outline btn-sm" style="text-align: left;" onclick="app.showModal('upload-doc-modal')">📤 Tải lên tài liệu mới</button>
+                  <button class="btn btn-outline btn-sm" style="text-align: left;" onclick="app.showModal('new-chat-modal')">💬 Bắt đầu chat với AI</button>
+                  <button class="btn btn-outline btn-sm" style="text-align: left;" onclick="app.showModal('gen-quiz-modal')">🎯 Soạn Quiz trắc nghiệm</button>
+                  <button class="btn btn-outline btn-sm" style="text-align: left;" onclick="app.switchView('productivity')">⏱️ Bật Pomodoro tập trung</button>
+                </div>
+              </div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 1rem;">
+                Mẹo: Gắn đúng Môn học khi tải giáo trình để liên kết đồng bộ Quiz, Flashcards và Lộ trình.
+              </div>
+            </div>
+          </div>
+
+          <!-- Unified Action Center: Sync between Flashcards, Tasks, Rejected Docs & Admin Broadcasts -->
+          <div class="action-center-grid">
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <strong style="font-size: 0.95rem;">Trọng tâm Học tập Hôm nay</strong>
+                <span id="dash-due-fc-badge" class="badge badge-black">0 thẻ cần ôn</span>
+              </div>
+              <div id="dashboard-action-center" style="font-size: 0.85rem; color: var(--text-secondary);">
+                <div class="text-muted">Đang tổng hợp dữ liệu từ Thư viện, Quiz & Planner...</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <strong style="font-size: 0.95rem;">Thông báo từ Quản trị viên & Khoa</strong>
+                <button class="btn btn-outline btn-sm" style="font-size: 0.72rem; padding: 0.2rem 0.5rem;" onclick="app.toggleNotifications()">Tất cả</button>
+              </div>
+              <div id="dashboard-announcements" style="font-size: 0.85rem;">
+                <div class="text-muted">Chưa có thông báo hệ thống mới.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- PANEL: KNOWLEDGE LIBRARY                                            -->
+        <!-- =================================================================== -->
+        <section id="panel-library" class="view-panel" style="display: none;">
+          <div class="toolbar-row">
+            <div class="toolbar-filters">
+              <button id="lib-btn-personal" class="btn btn-primary btn-sm" onclick="app.loadLibrary('personal')">Thư viện Cá nhân</button>
+              <button id="lib-btn-public" class="btn btn-outline btn-sm" onclick="app.loadLibrary('public')">Thư viện Cộng đồng</button>
+              <select id="lib-course-filter" class="form-control" style="width: auto; min-width: 180px; padding: 0.38rem 0.6rem; font-size: 0.82rem;" onchange="app.loadLibrary(app.libraryScope)">
+                <option value="">-- Tất cả môn học --</option>
+              </select>
+              <input type="text" id="lib-search-input" class="form-control" style="width: 210px; padding: 0.38rem 0.7rem; font-size: 0.82rem;" placeholder="Tìm tên tài liệu..." onkeydown="if(event.key==='Enter') app.loadLibrary(app.libraryScope)">
+              <button class="btn btn-secondary btn-sm" onclick="app.loadLibrary(app.libraryScope)">Lọc</button>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="app.showModal('upload-doc-modal')">
+              + Tải lên tài liệu mới
+            </button>
+          </div>
+
+          <div class="card table-container" style="padding: 0;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tên tài liệu / Tệp</th>
+                  <th>Môn học</th>
+                  <th>Phạm vi</th>
+                  <th>Trạng thái AI</th>
+                  <th>Ngày tải</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="library-doc-list">
+                <tr><td colspan="6" class="text-muted" style="text-align:center;">Đang tải danh sách tài liệu...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- PANEL: AI ASSISTANT (RAG)                                           -->
+        <!-- =================================================================== -->
+        <section id="panel-assistant" class="view-panel" style="display: none;">
+          <div class="chat-layout">
+            <!-- Sidebar: Conversation History -->
+            <div class="chat-history-sidebar">
+              <div style="padding: 0.75rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                <strong style="font-size: 0.85rem;">Hội thoại</strong>
+                <button class="btn btn-primary btn-sm" onclick="app.showModal('new-chat-modal')" style="font-size: 0.75rem; padding: 0.25rem 0.5rem;">+ Mới</button>
+              </div>
+              <div id="assistant-conv-list" style="overflow-y: auto; flex: 1;">
+                <div class="text-muted" style="padding: 1rem; font-size: 0.85rem;">Đang tải...</div>
+              </div>
+            </div>
+
+            <!-- Chat Area -->
+            <div class="chat-conversation-area">
+              <div style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <span id="chat-active-title" style="font-weight: 700; font-size: 0.95rem;">Chọn hoặc tạo hội thoại</span>
+                  <span id="chat-active-mode-badge" class="badge" style="margin-left: 0.5rem;">GENERAL</span>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Mô hình: Gemini RAG Engine</div>
+              </div>
+
+              <!-- Message Stream Box -->
+              <div id="assistant-messages-box" class="chat-messages">
+                <div class="text-muted" style="text-align: center; padding: 3rem;">
+                  Chọn một cuộc hội thoại từ danh sách bên trái hoặc tạo hội thoại mới để bắt đầu hỏi đáp.
+                </div>
+              </div>
+
+              <!-- Input Bar -->
+              <div class="chat-input-bar">
+                <input 
+                  type="text" 
+                  id="chat-message-input" 
+                  class="form-control" 
+                  placeholder="Đặt câu hỏi về giáo trình hoặc nhờ AI giải thích..."
+                  onkeydown="if(event.key==='Enter') app.sendChatMessage()"
+                >
+                <button class="btn btn-primary" onclick="app.sendChatMessage()">
+                  Gửi tin
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- PANEL: SMART QUIZ                                                   -->
+        <!-- =================================================================== -->
+        <section id="panel-quiz" class="view-panel" style="display: none;">
+          <!-- View 1: Quiz List -->
+          <div id="quiz-list-container">
+            <div class="toolbar-row">
+              <div class="toolbar-filters">
+                <strong style="font-size: 1rem;">Ngân hàng Bài thi &amp; Trắc nghiệm</strong>
+                <div style="display: flex; align-items: center; gap: 0.35rem;">
+                  <input type="number" id="quiz-join-code" class="form-control" style="width: 125px; padding: 0.35rem 0.6rem; font-size: 0.82rem;" placeholder="Mã đề (#ID)..." onkeydown="if(event.key==='Enter') app.joinQuizByCode()">
+                  <button class="btn btn-secondary btn-sm" onclick="app.joinQuizByCode()">Vào thi</button>
+                </div>
+                <label style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.82rem; cursor: pointer;">
+                  <input type="checkbox" id="quiz-shuffle-toggle">
+                  <span>Trộn câu &amp; đáp án khi thi</span>
+                </label>
+              </div>
+              <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+                <button class="btn btn-outline btn-sm" onclick="app.openQuizHistoryModal()">📜 Lịch sử</button>
+                <button class="btn btn-primary btn-sm" onclick="app.openImportQuizModal()">📥 Nhập / Bóc đề (Word, PDF, Text)</button>
+                <button class="btn btn-secondary btn-sm" onclick="app.showModal('gen-quiz-modal')">+ Sinh đề từ Tài liệu</button>
+              </div>
+            </div>
+
+            <div class="card table-container" style="padding: 0;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Chủ đề / Bài thi</th>
+                    <th>Độ khó</th>
+                    <th>Thời lượng</th>
+                    <th>Điểm gần nhất</th>
+                    <th>Hành động</th>
+                  </tr>
+                </thead>
+                <tbody id="quiz-table-body">
+                  <tr><td colspan="5" class="text-muted" style="text-align: center;">Đang tải danh sách bài thi...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- View 2: Quiz Runner (Taking Exam) -->
+          <div id="quiz-runner-container" style="display: none;">
+            <div class="card" style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <h3 id="runner-quiz-title" style="font-size: 1.1rem; margin: 0;">Bài thi trắc nghiệm</h3>
+                <span class="text-muted" style="font-size: 0.8rem;">Hãy chọn đáp án cho từng câu hỏi phía dưới</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span class="text-muted" style="font-size: 0.85rem;">Thời gian còn lại:</span>
+                <span id="runner-timer" class="badge badge-black" style="font-size: 1.1rem; padding: 0.4rem 0.8rem; font-family: var(--font-mono);">15:00</span>
+              </div>
+            </div>
+
+            <div id="runner-questions-box">
+              <!-- Dynamically populated questions -->
+            </div>
+
+            <div style="margin-top: 1.5rem; text-align: right;">
+              <button class="btn btn-primary" onclick="app.submitQuizAnswers()" style="padding: 0.65rem 1.75rem; font-size: 0.95rem;">
+                Nộp bài & Chấm điểm tức thì →
+              </button>
+            </div>
+          </div>
+
+          <!-- View 3: Quiz Result & Detailed Explanations -->
+          <div id="quiz-result-container" style="display: none;">
+            <div class="card" style="text-align: center; padding: 2rem; margin-bottom: 1.5rem;">
+              <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem;">Kết quả đánh giá năng lực</h2>
+              <div id="result-score" style="font-size: 3rem; font-weight: 800; margin: 0.5rem 0;">0%</div>
+              <div class="text-muted" style="font-size: 0.9rem;">
+                Số câu trả lời đúng: <strong id="result-correct">0/0</strong>
+              </div>
+              <div id="result-topics-summary" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin-top: 0.85rem;"></div>
+
+              <!-- Cross-module Action Bridges -->
+              <div class="quiz-bridge-bar">
+                <button id="btn-wrong-to-flashcards" class="btn btn-primary btn-sm" onclick="app.createFlashcardsFromWrongAnswers()" style="display: none;">
+                  🧠 Chuyển câu sai thành Flashcards (SM-2)
+                </button>
+                <button id="btn-wrong-to-ai" class="btn btn-secondary btn-sm" onclick="app.askAiAboutWrongQuizAnswers()" style="display: none;">
+                  💬 Hỏi AI phân tích câu sai
+                </button>
+                <button id="btn-weak-to-task" class="btn btn-outline btn-sm" onclick="app.createRevisionTaskFromQuiz()" style="display: none;">
+                  📌 Tạo nhiệm vụ ôn chủ đề yếu
+                </button>
+                <button class="btn btn-outline btn-sm" onclick="app.exitQuizResult()">Quay lại danh sách Quiz</button>
+              </div>
+            </div>
+
+            <h4 style="margin-bottom: 0.75rem; font-weight: 700;">Giải thích chi tiết từng câu hỏi & Đối chiếu tài liệu:</h4>
+            <div id="result-details-box">
+              <!-- Detailed answer breakdown -->
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- PANEL: FLASHCARDS (SM-2)                                            -->
+        <!-- =================================================================== -->
+        <section id="panel-flashcards" class="view-panel" style="display: none;">
+          <!-- Sets List View -->
+          <div id="flashcard-sets-view">
+            <div class="toolbar-row" style="margin-bottom: 1.5rem;">
+              <div>
+                <strong style="font-size: 1.1rem;">Bộ thẻ Flashcards Ôn tập Ngắt quãng (SM-2)</strong>
+                <p class="text-muted" style="font-size: 0.85rem; margin: 0.25rem 0 0;">Thuật toán Spaced Repetition tính toán chu kỳ lặp lại tối ưu cho trí nhớ dài hạn.</p>
+              </div>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <button class="btn btn-secondary btn-sm" onclick="app.showModal('new-fc-set-modal')">+ Tạo bộ thẻ thủ công</button>
+                <button class="btn btn-primary btn-sm" onclick="app.showModal('gen-fc-doc-modal')">⚡ Sinh Flashcards từ Tài liệu</button>
+              </div>
+            </div>
+
+            <div id="flashcard-sets-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+              <div class="text-muted" style="padding: 2rem;">Đang tải bộ thẻ...</div>
+            </div>
+          </div>
+
+          <!-- Active Study View -->
+          <div id="flashcard-study-view" style="display: none; max-width: 650px; margin: 0 auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+              <div>
+                <h3 id="study-set-title" style="margin: 0; font-size: 1.1rem;">Ôn tập Flashcards</h3>
+                <span id="study-card-progress" class="text-muted" style="font-size: 0.8rem;">Thẻ 1/1</span>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="app.exitFlashcardStudy()">
+                Thoát phiên ôn
+              </button>
+            </div>
+
+            <div id="flashcard-stage-wrap">
+              <!-- Card Stage -->
+              <div class="flashcard-stage" onclick="app.flipCard()">
+                <div id="study-card-inner" class="flashcard-inner">
+                  <div class="flashcard-front">
+                    <div class="text-muted" style="font-size: 0.75rem; text-transform: uppercase; font-weight: 600; margin-bottom: 0.5rem;">Mặt trước (Khái niệm)</div>
+                    <div id="study-card-front" style="font-size: 1.2rem; font-weight: 700;">Đang tải nội dung...</div>
+                    <div id="study-card-hint" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 1rem;"></div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.75rem;">(Bấm vào thẻ để lật xem lời giải)</div>
+                  </div>
+                  <div class="flashcard-back">
+                    <div class="text-muted" style="font-size: 0.75rem; text-transform: uppercase; font-weight: 600; margin-bottom: 0.5rem;">Mặt sau (Định nghĩa & Diễn giải)</div>
+                    <div id="study-card-back" style="font-size: 0.98rem; line-height: 1.6; white-space: pre-wrap;">Đang tải...</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Rating Controls -->
+              <div style="margin-top: 1.5rem; text-align: center;">
+                <div class="text-muted" style="font-size: 0.8rem; margin-bottom: 0.75rem;">Đánh giá mức độ ghi nhớ (lịch ôn SM-2 dự kiến tính theo thẻ hiện tại):</div>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem;">
+                  <button class="btn btn-outline btn-sm" onclick="app.rateCard(1)" style="border-color: var(--danger-color); color: var(--danger-color);">
+                    <span id="fc-rate-again-label">Quên (1 ngày)</span>
+                  </button>
+                  <button class="btn btn-outline btn-sm" onclick="app.rateCard(3)">
+                    <span id="fc-rate-hard-label">Khó</span>
+                  </button>
+                  <button class="btn btn-secondary btn-sm" onclick="app.rateCard(4)">
+                    <span id="fc-rate-good-label">Nhớ</span>
+                  </button>
+                  <button class="btn btn-primary btn-sm" onclick="app.rateCard(5)">
+                    <span id="fc-rate-easy-label">Dễ dàng</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="flashcard-complete-banner" class="card" style="display: none; text-align: center; padding: 3rem; margin: 2rem auto;">
+              <h2>Chúc mừng bạn! 🎉</h2>
+              <p class="text-muted" style="margin: 1rem 0;">Bạn đã hoàn thành toàn bộ thẻ trong phiên ôn tập ngắt quãng này.</p>
+              <button class="btn btn-primary" onclick="app.exitFlashcardStudy()">Quay lại danh sách bộ thẻ</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- PANEL: PRODUCTIVITY (POMODORO, PLANNER, NOTES)                       -->
+        <!-- =================================================================== -->
+        <section id="panel-productivity" class="view-panel" style="display: none;">
+          <!-- Pomodoro Widget Row -->
+          <div class="card" style="margin-bottom: 1.5rem; text-align: center; padding: 1.75rem;">
+            <div class="pomodoro-box" style="padding: 0.75rem 1rem; max-width: 640px;">
+              <span class="badge badge-black" style="margin-bottom: 0.5rem;">Pomodoro Focus Liên kết Nhiệm vụ</span>
+              <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.5rem; margin: 0.75rem auto 0; max-width: 560px; text-align: left;">
+                <div>
+                  <label for="pomodoro-task-select" style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">Đang tập trung cho nhiệm vụ:</label>
+                  <select id="pomodoro-task-select" class="form-control" style="padding: 0.42rem 0.65rem; font-size: 0.825rem;">
+                    <option value="">-- Học tự do (Không gắn nhiệm vụ) --</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="pomodoro-duration-select" style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">Thời lượng:</label>
+                  <select id="pomodoro-duration-select" class="form-control" style="padding: 0.42rem 0.65rem; font-size: 0.825rem;" onchange="app.changePomodoroDuration()">
+                    <option value="15">15 phút</option>
+                    <option value="25" selected>25 phút (Chuẩn)</option>
+                    <option value="45">45 phút (Chuyên sâu)</option>
+                  </select>
+                </div>
+              </div>
+              <div id="pomodoro-timer-digits" class="pomodoro-digits">25:00</div>
+              <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.5rem;">
+                <button class="btn btn-primary" onclick="app.startPomodoro()">▶ Bắt đầu</button>
+                <button class="btn btn-secondary" onclick="app.pausePomodoro()">⏸ Tạm dừng</button>
+                <button class="btn btn-outline" onclick="app.resetPomodoro()">↺ Đặt lại</button>
+                <button class="btn btn-outline" onclick="app.finishPomodoroEarly()" title="Lưu thời gian đã học vào MySQL">✓ Ghi nhận phiên học</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Planner & Tasks Column -->
+          <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+            <!-- Kanban Columns -->
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <strong style="font-size: 1rem;">Kế hoạch Học tập & Deadline</strong>
+                <button class="btn btn-primary btn-sm" onclick="app.showModal('new-task-modal')">+ Thêm nhiệm vụ</button>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;">
+                <div>
+                  <div style="font-weight: 700; font-size: 0.8rem; text-transform: uppercase; margin-bottom: 0.5rem; color: var(--text-muted);">Cần làm (To-do)</div>
+                  <div id="task-col-todo"></div>
+                </div>
+                <div>
+                  <div style="font-weight: 700; font-size: 0.8rem; text-transform: uppercase; margin-bottom: 0.5rem; color: var(--text-muted);">Đang thực hiện</div>
+                  <div id="task-col-inprogress"></div>
+                </div>
+                <div>
+                  <div style="font-weight: 700; font-size: 0.8rem; text-transform: uppercase; margin-bottom: 0.5rem; color: var(--text-muted);">Đã xong</div>
+                  <div id="task-col-completed"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Study Notes -->
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <strong style="font-size: 1rem;">Ghi chú nhanh (Markdown)</strong>
+                <button class="btn btn-secondary btn-sm" onclick="app.openCreateNoteModal()">+ Ghi chú</button>
+              </div>
+              <div id="notes-grid" style="max-height: 400px; overflow-y: auto;">
+                <div class="text-muted" style="padding: 1rem;">Đang tải ghi chú...</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- PANEL: AI ROADMAPS & GOALS                                          -->
+        <!-- =================================================================== -->
+        <section id="panel-roadmaps" class="view-panel" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <div>
+              <strong style="font-size: 1.1rem;">Mục tiêu Học tập & Lộ trình Thích ứng AI</strong>
+              <p class="text-muted" style="font-size: 0.85rem; margin: 0.25rem 0 0;">AI tự động tạo các cột mốc kiểm tra và gợi ý điều chỉnh dựa trên kết quả trắc nghiệm thực tế.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="app.showModal('new-goal-modal')">+ Thiết lập mục tiêu mới</button>
+          </div>
+
+          <div id="roadmaps-container">
+            <div class="text-muted" style="padding: 2rem;">Đang tải lộ trình học tập...</div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- PANEL: SETTINGS & INTEGRATIONS                                      -->
+        <!-- =================================================================== -->
+        <section id="panel-settings" class="view-panel" style="display: none;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <!-- Profile Settings -->
+            <div class="card">
+              <h3 style="font-size: 1.1rem; margin-bottom: 1rem;">Hồ sơ Học tập Cá nhân</h3>
+              <form onsubmit="app.handleSaveProfile(event)">
+                <div class="form-group">
+                  <label for="profile-fullname">Họ và tên</label>
+                  <input type="text" id="profile-fullname" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label for="profile-email">Địa chỉ Email</label>
+                  <input type="email" id="profile-email" class="form-control" readonly style="background: var(--bg-tertiary);">
+                </div>
+                <div class="form-group">
+                  <label for="profile-university">Trường Đại học</label>
+                  <input type="text" id="profile-university" class="form-control" placeholder="Ví dụ: Đại học Duy Tân, Bách Khoa...">
+                </div>
+                <div class="form-group">
+                  <label for="profile-major">Ngành học (Nhận thông báo & môn học tương ứng)</label>
+                  <select id="profile-major" class="form-control">
+                    <option value="">-- Chọn chuyên ngành --</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="profile-studentcode">Mã số Sinh viên</label>
+                  <input type="text" id="profile-studentcode" class="form-control" placeholder="MSSV">
+                </div>
+                <div class="form-group">
+                  <label for="profile-dailygoal">Mục tiêu học mỗi ngày (Phút)</label>
+                  <input type="number" id="profile-dailygoal" class="form-control" value="60" min="15" max="720">
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top: 0.5rem;">Lưu thông tin hồ sơ</button>
+              </form>
+            </div>
+
+            <!-- Integrations & Notifications -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+              <!-- External Integrations -->
+              <div class="card">
+                <h3 style="font-size: 1.1rem; margin-bottom: 1rem;">Tích hợp Lịch & Thông báo Ngoài</h3>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--border-color); gap: 0.75rem; flex-wrap: wrap;">
+                  <div>
+                    <div style="font-weight: 600; font-size: 0.9rem;">Lịch học &amp; Deadline (iCalendar / Google Calendar)</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Tải tệp <code>.ics</code> chuẩn để nhập trực tiếp vào Google Calendar / Outlook / Apple Calendar</div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
+                    <span id="gcal-status-badge" class="badge">CHƯA KẾT NỐI</span>
+                    <button class="btn btn-primary btn-sm" onclick="app.downloadIcsCalendar()">📅 Xuất lịch (.ics)</button>
+                    <button class="btn btn-outline btn-sm" onclick="app.syncGoogleCalendar()" title="Lưu trạng thái đồng bộ thử nghiệm trên cục bộ">Sync Demo</button>
+                    <button class="btn btn-outline btn-sm" style="color: var(--danger-color);" onclick="app.disconnectGoogleCalendar()">Ngắt</button>
+                  </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; gap: 0.75rem; flex-wrap: wrap;">
+                  <div>
+                    <div style="font-weight: 600; font-size: 0.9rem;">Telegram Bot Alert <span class="badge" style="margin-left:0.25rem;">Demo</span></div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Sinh mã OTP ghép nối (cần cấu hình Token Bot thật khi triển khai server)</div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 0.4rem;">
+                    <span id="telegram-status-badge" class="badge">CHƯA LIÊN KẾT</span>
+                    <button class="btn btn-outline btn-sm" onclick="app.getTelegramCode()">Lấy mã OTP</button>
+                    <button class="btn btn-outline btn-sm" style="color: var(--danger-color);" onclick="app.disconnectTelegram()">Ngắt</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Notification Preferences -->
+              <div class="card">
+                <h3 style="font-size: 1.1rem; margin-bottom: 1rem;">Cấu hình Kênh Nhận Thông báo</h3>
+                <form onsubmit="app.handleSavePreferences(event)">
+                  <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                      <input type="checkbox" id="pref-web" checked>
+                      <span style="font-size: 0.875rem;">Thông báo trực tiếp trên Website (In-app Notification Center)</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                      <input type="checkbox" id="pref-email" checked>
+                      <span style="font-size: 0.875rem;">Gửi Email tổng kết học tập hàng tuần</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                      <input type="checkbox" id="pref-telegram">
+                      <span style="font-size: 0.875rem;">Bật thông báo khẩn qua Telegram</span>
+                    </label>
+                  </div>
+                  <button type="submit" class="btn btn-secondary btn-sm" style="margin-top: 1rem;">Lưu cài đặt thông báo</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- PANEL: ADMIN MANAGEMENT PORTAL                                      -->
+        <!-- =================================================================== -->
+        <section id="panel-admin" class="view-panel" style="display: none;">
+          <!-- Admin 4 Stat Cards -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+            <div class="card">
+              <div class="text-muted" style="font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Tổng Sinh viên</div>
+              <div id="admin-stat-students" style="font-size: 1.8rem; font-weight: 800; margin-top: 0.25rem;">0</div>
+            </div>
+            <div class="card">
+              <div class="text-muted" style="font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Tổng Giáo trình</div>
+              <div id="admin-stat-docs" style="font-size: 1.8rem; font-weight: 800; margin-top: 0.25rem;">0</div>
+            </div>
+            <div class="card">
+              <div class="text-muted" style="font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Tài liệu chờ duyệt</div>
+              <div id="admin-stat-pending" style="font-size: 1.8rem; font-weight: 800; margin-top: 0.25rem; color: var(--warning-color);">0</div>
+            </div>
+            <div class="card">
+              <div class="text-muted" style="font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Token AI Đã dùng</div>
+              <div id="admin-stat-tokens" style="font-size: 1.8rem; font-weight: 800; margin-top: 0.25rem;">0</div>
+            </div>
+          </div>
+
+          <!-- Admin Sub-navigation Tabs -->
+          <div class="subtabs">
+            <button type="button" class="subtab-btn active" data-admin-tab="overview" onclick="app.switchAdminTab('overview')">Kiểm duyệt & Phát hành</button>
+            <button type="button" class="subtab-btn" data-admin-tab="taxonomy" onclick="app.switchAdminTab('taxonomy')">Ngành & Học phần</button>
+            <button type="button" class="subtab-btn" data-admin-tab="users" onclick="app.switchAdminTab('users')">Sinh viên & Học vụ</button>
+            <button type="button" class="subtab-btn" data-admin-tab="governance" onclick="app.switchAdminTab('governance')">Nhật ký & Cấu hình</button>
+          </div>
+
+          <!-- Admin Subtab 1: Moderation + Announcements + Official Quiz + Course Pulse -->
+          <div id="admin-subtab-overview">
+            <div class="card" style="margin-bottom: 1.5rem;">
+              <h3 style="font-size: 1rem; margin-bottom: 0.75rem;">Tài liệu Đề xuất Công khai (Chờ Quản trị viên duyệt)</h3>
+              <div class="table-container" style="padding: 0;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Tên tài liệu</th>
+                      <th>Môn học</th>
+                      <th>Người tải lên</th>
+                      <th>Ngày gửi</th>
+                      <th>Quyết định</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-pending-docs-tbody">
+                    <tr><td colspan="5" class="text-muted" style="text-align: center;">Đang tải...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+              <!-- Broadcast System Announcement -->
+              <div class="card">
+                <h3 style="font-size: 1rem; margin-bottom: 0.75rem;">Gửi Thông báo / Nhắc lịch cho Sinh viên</h3>
+                <form onsubmit="app.handleAdminBroadcast(event)">
+                  <div class="form-group">
+                    <label for="admin-ann-major">Đối tượng nhận</label>
+                    <select id="admin-ann-major" class="form-control">
+                      <option value="">Toàn bộ sinh viên đang hoạt động</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="admin-ann-title">Tiêu đề thông báo</label>
+                    <input type="text" id="admin-ann-title" class="form-control" placeholder="Ví dụ: Lịch ôn tập giữa kỳ & hướng dẫn làm đề thi thử" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="admin-ann-msg">Nội dung thông báo</label>
+                    <textarea id="admin-ann-msg" class="form-control" rows="3" placeholder="Thông báo chi tiết tới sinh viên..." required></textarea>
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-sm">Phát thông báo ngay →</button>
+                </form>
+              </div>
+
+              <!-- Publish Official Course Quiz -->
+              <div class="card">
+                <h3 style="font-size: 1rem; margin-bottom: 0.75rem;">Phát hành Đề thi Chính thức cho Sinh viên</h3>
+                <form onsubmit="app.handleAdminPublishQuiz(event)">
+                  <div class="form-group">
+                    <label for="admin-quiz-course">Môn học áp dụng</label>
+                    <select id="admin-quiz-course" class="form-control" required>
+                      <option value="">-- Chọn môn học --</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="admin-quiz-title">Tiêu đề đề kiểm tra</label>
+                    <input type="text" id="admin-quiz-title" class="form-control" placeholder="Ví dụ: Đề ôn tập Pháp luật Đại cương - Chương 1" required>
+                  </div>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                    <div class="form-group">
+                      <label for="admin-quiz-count">Số câu hỏi</label>
+                      <input type="number" id="admin-quiz-count" class="form-control" value="5" min="3" max="20" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="admin-quiz-diff">Độ khó</label>
+                      <select id="admin-quiz-diff" class="form-control">
+                        <option value="easy">Dễ</option>
+                        <option value="medium" selected>Trung bình</option>
+                        <option value="hard">Khó</option>
+                      </select>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-sm">Phát hành & Thông báo SV →</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Course Engagement Pulse -->
+            <div class="card">
+              <h3 style="font-size: 1rem; margin-bottom: 0.75rem;">Tình hình Học liệu & Điểm số theo Học phần</h3>
+              <div class="table-container" style="padding: 0;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Mã môn</th>
+                      <th>Tên học phần</th>
+                      <th>Ngành</th>
+                      <th>Tài liệu</th>
+                      <th>Bài Quiz</th>
+                      <th>Điểm TB SV</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-course-pulse-tbody">
+                    <tr><td colspan="6" class="text-muted" style="text-align: center;">Đang tải...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Subtab 2: Taxonomy Management -->
+          <div id="admin-subtab-taxonomy" style="display: none;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+              <div class="card">
+                <h4 style="margin-bottom: 0.75rem;">+ Thêm Ngành học</h4>
+                <form onsubmit="app.handleAdminCreateMajor(event)">
+                  <div class="form-group">
+                    <label for="adm-major-code">Mã ngành</label>
+                    <input type="text" id="adm-major-code" class="form-control" placeholder="Ví dụ: MKT" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="adm-major-name">Tên ngành học</label>
+                    <input type="text" id="adm-major-name" class="form-control" placeholder="Ví dụ: Marketing & Truyền thông" required>
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-sm">Tạo ngành học</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <h4 style="margin-bottom: 0.75rem;">+ Mở Môn học mới</h4>
+                <form onsubmit="app.handleAdminCreateCourse(event)">
+                  <div class="form-group">
+                    <label for="adm-course-major">Thuộc ngành</label>
+                    <select id="adm-course-major" class="form-control" required></select>
+                  </div>
+                  <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 0.5rem;">
+                    <div class="form-group">
+                      <label for="adm-course-code">Mã môn</label>
+                      <input type="text" id="adm-course-code" class="form-control" placeholder="MKT101" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="adm-course-name">Tên môn học</label>
+                      <input type="text" id="adm-course-name" class="form-control" placeholder="Kinh tế Vi mô" required>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-sm">Mở môn học</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <h4 style="margin-bottom: 0.75rem;">+ Thêm Chương cho Môn học</h4>
+                <form onsubmit="app.handleAdminCreateChapter(event)">
+                  <div class="form-group">
+                    <label for="adm-chapter-course">Thuộc môn học</label>
+                    <select id="adm-chapter-course" class="form-control" required></select>
+                  </div>
+                  <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 0.5rem;">
+                    <div class="form-group">
+                      <label for="adm-chapter-num">Chương số</label>
+                      <input type="number" id="adm-chapter-num" class="form-control" value="1" min="1" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="adm-chapter-title">Tên chương</label>
+                      <input type="text" id="adm-chapter-title" class="form-control" placeholder="Cung cầu & Thị trường" required>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-sm">Thêm chương</button>
+                </form>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="font-size: 1rem; margin-bottom: 0.75rem;">Cấu trúc Ngành học & Học phần hiện hành</h3>
+              <div id="admin-taxonomy-tree" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <div class="text-muted">Đang tải cây môn học...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Subtab 3: User & Student Engagement Management -->
+          <div id="admin-subtab-users" style="display: none;">
+            <div class="card">
+              <div class="toolbar-row">
+                <h3 style="font-size: 1rem; margin: 0;">Quản lý Người dùng & Mức độ Học tập</h3>
+                <div class="toolbar-filters">
+                  <input type="text" id="admin-user-search" class="form-control" style="width: 240px; padding: 0.38rem 0.7rem; font-size: 0.82rem;" placeholder="Tìm tên hoặc email..." onkeydown="if(event.key==='Enter') app.loadAdminUsers()">
+                  <button class="btn btn-secondary btn-sm" onclick="app.loadAdminUsers()">Tìm kiếm</button>
+                </div>
+              </div>
+              <div class="table-container" style="padding: 0;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Họ và tên</th>
+                      <th>Email</th>
+                      <th>Ngành / Trường</th>
+                      <th>Hoạt động học</th>
+                      <th>Trạng thái</th>
+                      <th>Hành động</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-users-tbody">
+                    <tr><td colspan="6" class="text-muted" style="text-align: center;">Đang tải...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Subtab 4: System Settings & Logs -->
+          <div id="admin-subtab-governance" style="display: none;">
+            <div class="card" style="margin-bottom: 1.5rem;">
+              <h3 style="font-size: 1rem; margin-bottom: 0.75rem;">Tham số Vận hành Hệ thống (Áp dụng tức thì cho Sinh viên & Guest)</h3>
+              <form id="admin-settings-form" onsubmit="app.handleAdminSaveSettings(event)">
+                <div id="admin-settings-fields" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;"></div>
+                <button type="submit" class="btn btn-primary btn-sm" style="margin-top: 1rem;">Lưu cấu hình hệ thống</button>
+              </form>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.5rem;">
+              <div class="card">
+                <h3 style="font-size: 1rem; margin-bottom: 0.75rem;">Nhật ký Sử dụng AI (AI Usage Logs)</h3>
+                <div class="table-container" style="padding: 0; max-height: 360px;">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Tính năng</th>
+                        <th>Người dùng</th>
+                        <th>Tokens</th>
+                        <th>Thời gian</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-ai-logs-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3 style="font-size: 1rem; margin-bottom: 0.75rem;">Nhật ký Kiểm toán Hệ thống (Audit Logs)</h3>
+                <div class="table-container" style="padding: 0; max-height: 360px;">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Hành động</th>
+                        <th>Tài khoản</th>
+                        <th>IP</th>
+                        <th>Thời gian</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-sys-logs-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODALS                                                                     -->
+  <!-- ========================================================================= -->
+
+  <!-- Modal: Upload Document -->
+  <div id="upload-doc-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="margin: 0; font-size: 1.15rem;">Tải lên Tài liệu Giáo trình</h3>
+        <button class="modal-close" onclick="app.closeModal('upload-doc-modal')">×</button>
+      </div>
+      <form onsubmit="app.handleUploadDocument(event)">
+        <div class="form-group">
+          <label for="upload-file-input">Chọn tệp tài liệu (PDF, DOCX, PPTX, TXT)</label>
+          <input type="file" id="upload-file-input" class="form-control" accept=".pdf,.docx,.pptx,.txt,.png,.jpg,.jpeg" required>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label for="upload-course-select">Môn học</label>
+            <select id="upload-course-select" class="form-control" onchange="app.onCourseSelectChange('upload-course-select', 'upload-chapter-select')">
+              <option value="">-- Chọn môn học --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="upload-chapter-select">Chương / Phần</label>
+            <select id="upload-chapter-select" class="form-control">
+              <option value="">-- Chọn chương --</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="upload-title-input">Tên hiển thị tài liệu (Tùy chọn)</label>
+          <input type="text" id="upload-title-input" class="form-control" placeholder="Tự động lấy tên tệp nếu để trống">
+        </div>
+        <div class="form-group">
+          <label for="upload-desc-input">Mô tả ngắn</label>
+          <textarea id="upload-desc-input" class="form-control" rows="2" placeholder="Ghi chú nội dung chính của giáo trình..."></textarea>
+        </div>
+        <div class="form-group">
+          <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+            <input type="checkbox" id="upload-public-checkbox">
+            <span style="font-size: 0.85rem;">Đề xuất chia sẻ lên Thư viện Công khai cho sinh viên khác</span>
+          </label>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem;">
+          <button type="button" class="btn btn-secondary" onclick="app.closeModal('upload-doc-modal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Tải lên & Xử lý Vector</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Document Content Preview (Shared by Student & Admin) -->
+  <div id="doc-preview-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="preview-doc-title" style="margin: 0; font-size: 1.15rem;">Chi tiết Tài liệu</h3>
+          <div id="preview-doc-meta" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;"></div>
+        </div>
+        <button class="modal-close" onclick="app.closeModal('doc-preview-modal')">×</button>
+      </div>
+      <div id="preview-doc-alert" class="auth-alert"></div>
+      <div id="preview-doc-desc" style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1rem;"></div>
+      <div style="font-weight: 700; font-size: 0.85rem; margin-bottom: 0.5rem;">Nội dung trích xuất phục vụ AI RAG:</div>
+      <div id="preview-doc-chunks"></div>
+      <div id="preview-doc-actions" style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 0.85rem;">
+        <button type="button" class="btn btn-secondary" onclick="app.closeModal('doc-preview-modal')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: New Chat -->
+  <div id="new-chat-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="margin: 0; font-size: 1.15rem;">Bắt đầu Cuộc hội thoại AI mới</h3>
+        <button class="modal-close" onclick="app.closeModal('new-chat-modal')">×</button>
+      </div>
+      <form onsubmit="app.handleCreateNewChat(event)">
+        <div class="form-group">
+          <label for="new-chat-title">Tiêu đề hội thoại</label>
+          <input type="text" id="new-chat-title" class="form-control" placeholder="Ví dụ: Ôn tập TOEIC Part 5 / Kinh tế Vi mô" required>
+        </div>
+        <div class="form-group">
+          <label for="new-chat-mode">Chế độ học tập</label>
+          <select id="new-chat-mode" class="form-control">
+            <option value="general">1. General Learning (Hỏi đáp kiến thức tổng quát)</option>
+            <option value="document" selected>2. Document-based (Đối chiếu giáo trình RAG & Trích dẫn trang)</option>
+            <option value="exercise_tutor">3. Exercise Tutor (Gia sư giải bài tập step-by-step)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="new-chat-doc-select">Chọn tài liệu đối chiếu (Cá nhân & Cộng đồng)</label>
+          <select id="new-chat-doc-select" class="form-control">
+            <option value="">-- Không gắn tài liệu cụ thể --</option>
+          </select>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem;">
+          <button type="button" class="btn btn-secondary" onclick="app.closeModal('new-chat-modal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Bắt đầu trò chuyện</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Generate Quiz -->
+  <div id="gen-quiz-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="margin: 0; font-size: 1.15rem;">Soạn Đề thi Trắc nghiệm bằng AI</h3>
+        <button class="modal-close" onclick="app.closeModal('gen-quiz-modal')">×</button>
+      </div>
+      <form onsubmit="app.handleGenerateQuiz(event)">
+        <div class="form-group">
+          <label for="gen-quiz-title">Chủ đề hoặc Tiêu đề bài thi</label>
+          <input type="text" id="gen-quiz-title" class="form-control" placeholder="Ví dụ: Pháp luật Đại cương - Chương 2" required>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label for="gen-quiz-type">Nguồn dữ liệu sinh đề</label>
+            <select id="gen-quiz-type" class="form-control" onchange="app.toggleQuizDocPicker()">
+              <option value="document">Sinh từ Tài liệu trong Thư viện</option>
+              <option value="topic">Sinh theo Chủ đề tự do</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="gen-quiz-course">Môn học</label>
+            <select id="gen-quiz-course" class="form-control">
+              <option value="">-- Tùy chọn môn học --</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" id="gen-quiz-doc-wrap">
+          <label for="gen-quiz-doc">Chọn tài liệu nguồn (Cá nhân & Cộng đồng)</label>
+          <select id="gen-quiz-doc" class="form-control">
+            <option value="">-- Chọn tài liệu để AI đọc câu hỏi --</option>
+          </select>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label for="gen-quiz-count">Số lượng câu hỏi</label>
+            <input type="number" id="gen-quiz-count" class="form-control" value="5" min="3" max="20" required>
+          </div>
+          <div class="form-group">
+            <label for="gen-quiz-diff">Độ khó</label>
+            <select id="gen-quiz-diff" class="form-control">
+              <option value="easy">Dễ (Khái niệm cơ bản)</option>
+              <option value="medium" selected>Trung bình (Thông hiểu & Ứng dụng)</option>
+              <option value="hard">Khó (Phân tích & Vận dụng cao)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="gen-quiz-duration">Thời gian làm bài (Phút)</label>
+          <input type="number" id="gen-quiz-duration" class="form-control" value="15" min="5" max="90" required>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem;">
+          <button type="button" class="btn btn-secondary" onclick="app.closeModal('gen-quiz-modal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">AI Tạo đề tức thì</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Import / Edit Quiz Azota-style (Word, PDF, TXT, Text) -->
+  <div id="import-quiz-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-content modal-lg" style="max-width: 820px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="import-quiz-modal-title" style="margin: 0; font-size: 1.15rem;">Nhập &amp; Biên tập Đề thi Trắc nghiệm (Kiểu Azota)</h3>
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">Tải file đề Word/PDF hoặc dán văn bản có sẵn (Câu 1... A. B. C. D.) để bóc thành bài thi thật cho mọi ngành học.</div>
+        </div>
+        <button class="modal-close" onclick="app.closeModal('import-quiz-modal')">×</button>
+      </div>
+
+      <input type="hidden" id="import-quiz-edit-id">
+      <input type="hidden" id="import-quiz-doc-id">
+
+      <!-- Step 1: Parse Source -->
+      <div id="import-source-section" style="border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.85rem 1rem; background: var(--bg-secondary); margin-bottom: 1rem;">
+        <div style="display: grid; grid-template-columns: minmax(195px, 1.35fr) 2fr auto; gap: 0.65rem; align-items: end;">
+          <div class="form-group" style="margin: 0;">
+            <label for="import-source-mode">Nguồn đề thi</label>
+            <select id="import-source-mode" class="form-control" onchange="app.toggleImportSourceMode()">
+              <option value="file">Tải tệp Word / PDF / TXT</option>
+              <option value="doc">Chọn từ Thư viện đã tải</option>
+              <option value="text">Dán văn bản (Copy-Paste)</option>
+            </select>
+          </div>
+          <div id="import-src-file-wrap" class="form-group" style="margin: 0;">
+            <label for="import-quiz-file">Chọn tệp đề thi (.docx, .pdf, .txt)</label>
+            <input type="file" id="import-quiz-file" class="form-control" accept=".pdf,.docx,.txt">
+          </div>
+          <div id="import-src-doc-wrap" class="form-group" style="margin: 0; display: none;">
+            <label for="import-quiz-doc-select">Chọn tài liệu đề trong Thư viện</label>
+            <select id="import-quiz-doc-select" class="form-control">
+              <option value="">-- Chọn tài liệu chứa câu hỏi --</option>
+            </select>
+          </div>
+          <div id="import-src-text-spacer" style="display: none;"></div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="app.parseImportedQuiz()">🔍 Bóc tách Câu hỏi</button>
+        </div>
+        <div id="import-src-text-wrap" class="form-group" style="margin: 0.75rem 0 0; display: none;">
+          <label for="import-quiz-raw-text">Dán nội dung đề thi (VD: Câu 1. ... A. ... B. ... C. ... D. ... Đáp án: B)</label>
+          <textarea id="import-quiz-raw-text" class="form-control" rows="5" placeholder="Câu 1: Thủ đô của Việt Nam là gì?&#10;A. TP.HCM&#10;*B. Hà Nội&#10;C. Đà Nẵng&#10;D. Hải Phòng"></textarea>
+        </div>
+      </div>
+
+      <!-- Step 2: Quiz Settings + Batch Key + Preview/Edit Questions -->
+      <form onsubmit="app.saveImportedQuiz(event)">
+        <div style="display: grid; grid-template-columns: 2fr 1.35fr 80px 130px; gap: 0.6rem; margin-bottom: 0.75rem;">
+          <div class="form-group" style="margin: 0;">
+            <label for="import-quiz-title">Tiêu đề bài thi</label>
+            <input type="text" id="import-quiz-title" class="form-control" placeholder="Tên bài kiểm tra (VD: 50 câu ôn tập Chương 1)" required>
+          </div>
+          <div class="form-group" style="margin: 0;">
+            <label for="import-quiz-course">Môn học / Lĩnh vực</label>
+            <select id="import-quiz-course" class="form-control">
+              <option value="">-- Tự do / Đa ngành --</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin: 0;">
+            <label for="import-quiz-duration">Phút</label>
+            <input type="number" id="import-quiz-duration" class="form-control" value="30" min="1" max="180" required>
+          </div>
+          <div class="form-group" style="margin: 0;">
+            <label for="import-quiz-diff">Độ khó</label>
+            <select id="import-quiz-diff" class="form-control">
+              <option value="easy">Dễ</option>
+              <option value="medium" selected>Trung bình</option>
+              <option value="hard">Khó</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; padding: 0.55rem 0.75rem; border: 1px dashed var(--border-color); border-radius: var(--radius-sm);">
+          <div style="display: flex; align-items: center; gap: 0.45rem; flex: 1; min-width: 260px;">
+            <input type="text" id="import-batch-keys" class="form-control" style="padding: 0.32rem 0.6rem; font-size: 0.8rem;" placeholder="Dán nhanh bảng đáp án nếu file chưa có (VD: 1A 2B 3C 4D...)">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="app.applyBatchAnswerKeys()" style="white-space: nowrap;">Áp dụng đáp án</button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span id="import-quiz-stats" class="badge badge-black">0 câu hỏi</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="app.addBlankImportedQuestion()">+ Thêm câu hỏi</button>
+          </div>
+        </div>
+
+        <div id="import-questions-editor" style="max-height: 330px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.65rem; padding-right: 0.25rem;">
+          <div class="text-muted" style="text-align: center; padding: 1.5rem;">Hãy tải tệp, chọn tài liệu Thư viện rồi bấm <strong>Bóc tách Câu hỏi</strong>, hoặc bấm <strong>+ Thêm câu hỏi</strong> để tự nhập.</div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 0.85rem; gap: 0.5rem; flex-wrap: wrap;">
+          <label style="display: flex; align-items: center; gap: 0.45rem; cursor: pointer; font-size: 0.84rem;">
+            <input type="checkbox" id="import-quiz-public">
+            <span>Công khai &amp; cấp Mã chia sẻ cho người khác cùng thi thử</span>
+          </label>
+          <div style="display: flex; gap: 0.5rem;">
+            <button type="button" class="btn btn-secondary" onclick="app.closeModal('import-quiz-modal')">Hủy</button>
+            <button type="submit" class="btn btn-primary">Lưu Bài kiểm tra →</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: New Flashcard Set -->
+  <div id="new-fc-set-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="margin: 0; font-size: 1.15rem;">Tạo Bộ Flashcard Mới</h3>
+        <button class="modal-close" onclick="app.closeModal('new-fc-set-modal')">×</button>
+      </div>
+      <form onsubmit="app.handleCreateFlashcardSet(event)">
+        <div class="form-group">
+          <label for="fc-set-title">Tên bộ thẻ ghi nhớ</label>
+          <input type="text" id="fc-set-title" class="form-control" placeholder="Ví dụ: 50 Từ vựng TOEIC / Khái niệm Kinh tế" required>
+        </div>
+        <div class="form-group">
+          <label for="fc-set-course">Môn học liên quan</label>
+          <select id="fc-set-course" class="form-control">
+            <option value="">-- Chọn môn học --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="fc-set-desc">Mô tả</label>
+          <textarea id="fc-set-desc" class="form-control" rows="2" placeholder="Ghi chú nội dung ôn tập..."></textarea>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem;">
+          <button type="button" class="btn btn-secondary" onclick="app.closeModal('new-fc-set-modal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Tạo bộ thẻ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Generate Flashcards from Document -->
+  <div id="gen-fc-doc-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="margin: 0; font-size: 1.15rem;">Sinh Flashcards Tự động từ Tài liệu</h3>
+        <button class="modal-close" onclick="app.closeModal('gen-fc-doc-modal')">×</button>
+      </div>
+      <form onsubmit="app.handleGenerateFlashcardsFromDoc(event)">
+        <div class="form-group">
+          <label for="gen-fc-doc-select">Chọn tài liệu (Cá nhân hoặc Cộng đồng)</label>
+          <select id="gen-fc-doc-select" class="form-control" required>
+            <option value="">-- Chọn tài liệu --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="gen-fc-title">Tên bộ thẻ (Tùy chọn)</label>
+          <input type="text" id="gen-fc-title" class="form-control" placeholder="Tự đặt tên theo tài liệu nếu để trống">
+        </div>
+        <div class="form-group">
+          <label for="gen-fc-count">Số thẻ trích xuất tối đa</label>
+          <input type="number" id="gen-fc-count" class="form-control" value="6" min="3" max="15" required>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem;">
+          <button type="button" class="btn btn-secondary" onclick="app.closeModal('gen-fc-doc-modal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Sinh Flashcards ngay →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Card in Set -->
+  <div id="new-fc-card-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="fc-card-modal-title" style="margin: 0; font-size: 1.15rem;">Thêm Thẻ Ghi nhớ Mới</h3>
+        <button class="modal-close" onclick="app.closeModal('new-fc-card-modal')">×</button>
+      </div>
+      <form onsubmit="app.handleSaveFlashcardItem(event)">
+        <input type="hidden" id="fc-card-set-id">
+        <input type="hidden" id="fc-card-edit-id">
+        <div class="form-group">
+          <label for="fc-card-front">Mặt trước (Câu hỏi / Thuật ngữ)</label>
+          <textarea id="fc-card-front" class="form-control" rows="2" placeholder="Ví dụ: Opportunity Cost (Chi phí cơ hội) là gì?" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="fc-card-back">Mặt sau (Định nghĩa / Đáp án)</label>
+          <textarea id="fc-card-back" class="form-control" rows="3" placeholder="Giá trị của phương án tốt nhất bị bỏ qua khi đưa ra một lựa chọn..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="fc-card-hint">Gợi ý (Tùy chọn)</label>
+          <input type="text" id="fc-card-hint" class="form-control" placeholder="Kinh tế học vi mô - Chương 1">
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem;">
+          <button type="button" class="btn btn-secondary" onclick="app.closeModal('new-fc-card-modal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu thẻ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Manage Flashcards inside a Set -->
+  <div id="manage-fc-set-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="manage-fc-set-title" style="margin: 0; font-size: 1.15rem;">Quản lý Thẻ trong Bộ</h3>
+          <div id="manage-fc-set-meta" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;"></div>
+        </div>
+        <button class="modal-close" onclick="app.closeModal('manage-fc-set-modal')">×</button>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem;">
+        <span class="text-muted" style="font-size: 0.82rem;">Xem lịch hẹn ôn SM-2, chỉnh sửa nội dung hoặc xóa bớt thẻ không cần thiết.</span>
+        <button id="manage-fc-add-btn" type="button" class="btn btn-primary btn-sm">+ Thêm thẻ mới</button>
+      </div>
+      <div id="manage-fc-cards-list" style="max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.6rem;"></div>
+      <div style="display: flex; justify-content: flex-end; margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 0.85rem;">
+        <button type="button" class="btn btn-secondary" onclick="app.closeModal('manage-fc-set-modal')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Quiz History -->
+  <div id="quiz-history-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <h3 style="margin: 0; font-size: 1.15rem;">Lịch sử Các lần Làm bài Trắc nghiệm</h3>
+        <button class="modal-close" onclick="app.closeModal('quiz-history-modal')">×</button>
+      </div>
+      <div class="table-container" style="padding: 0; max-height: 400px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Bài kiểm tra</th>
+              <th>Điểm</th>
+              <th>Số câu đúng</th>
+              <th>Thời gian làm</th>
+              <th>Ngày nộp</th>
+            </tr>
+          </thead>
+          <tbody id="quiz-history-tbody">
+            <tr><td colspan="5" class="text-muted" style="text-align:center;">Đang tải...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display: flex; justify-content: flex-end; margin-top: 1rem;">
+        <button type="button" class="btn btn-secondary" onclick="app.closeModal('quiz-history-modal')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: New Task -->
+  <div id="new-task-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="margin: 0; font-size: 1.15rem;">Thêm Nhiệm vụ Học tập mới</h3>
+        <button class="modal-close" onclick="app.closeModal('new-task-modal')">×</button>
+      </div>
+      <form onsubmit="app.handleCreateTask(event)">
+        <div class="form-group">
+          <label for="task-title">Tên nhiệm vụ / Deadline</label>
+          <input type="text" id="task-title" class="form-control" placeholder="Ví dụ: Ôn 50 câu trắc nghiệm / Nộp tiểu luận" required>
+        </div>
+        <div class="form-group">
+          <label for="task-course">Môn học liên quan</label>
+          <select id="task-course" class="form-control">
+            <option value="">-- Chung / Tự chọn --</option>
+          </select>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label for="task-type">Phân loại</label>
+            <select id="task-type" class="form-control">
+              <option value="assignment">Bài tập (Assignment)</option>
+              <option value="exam">Kỳ thi (Exam)</option>
+              <option value="reading">Đọc tài liệu</option>
+              <option value="revision">Ôn tập</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="task-prio">Mức độ ưu tiên</label>
+            <select id="task-prio" class="form-control">
+              <option value="low">Thấp</option>
+              <option value="medium" selected>Bình thường</option>
+              <option value="high">Cao</option>
+              <option value="urgent">Khẩn cấp</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="task-due">Hạn chót (Deadline)</label>
+          <input type="datetime-local" id="task-due" class="form-control">
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem;">
+          <button type="button" class="btn btn-secondary" onclick="app.closeModal('new-task-modal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu nhiệm vụ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: New / Edit Note -->
+  <div id="new-note-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="note-modal-title" style="margin: 0; font-size: 1.15rem;">Tạo Ghi chú Học tập mới</h3>
+        <button class="modal-close" onclick="app.closeModal('new-note-modal')">×</button>
+      </div>
+      <form onsubmit="app.handleSaveNote(event)">
+        <input type="hidden" id="note-edit-id">
+        <div class="form-group">
+          <label for="note-title">Tiêu đề ghi chú</label>
+          <input type="text" id="note-title" class="form-control" placeholder="Ví dụ: Tóm tắt Chương 2 - Ngữ pháp / Nguyên lý cốt lõi" required>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label for="note-course">Môn học</label>
+            <select id="note-course" class="form-control">
+              <option value="">-- Không gắn môn --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="note-doc">Tài liệu tham chiếu</label>
+            <select id="note-doc" class="form-control">
+              <option value="">-- Không gắn tài liệu --</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="note-content">Nội dung (Hỗ trợ Markdown)</label>
+          <textarea id="note-content" class="form-control" rows="8" placeholder="# Tiêu đề lớn&#10;- Ý chính 1&#10;- Ý chính 2&#10;`code snippet`" required></textarea>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem;">
+          <button type="button" class="btn btn-secondary" onclick="app.closeModal('new-note-modal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu ghi chú</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: New Goal / Roadmap -->
+  <div id="new-goal-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="margin: 0; font-size: 1.15rem;">Thiết lập Mục tiêu & Lộ trình AI</h3>
+        <button class="modal-close" onclick="app.closeModal('new-goal-modal')">×</button>
+      </div>
+      <form onsubmit="app.handleCreateGoal(event)">
+        <div class="form-group">
+          <label for="goal-title">Tên mục tiêu học tập</label>
+          <input type="text" id="goal-title" class="form-control" placeholder="Ví dụ: Đạt 750+ TOEIC / Điểm A Pháp luật Đại cương" required>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label for="goal-course">Môn học liên quan</label>
+            <select id="goal-course" class="form-control">
+              <option value="">-- Chọn môn học --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="goal-target-date">Ngày mục tiêu hoàn thành</label>
+            <input type="date" id="goal-target-date" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="goal-desc">Chi tiết mục tiêu để AI thiết kế 4 cột mốc</label>
+          <textarea id="goal-desc" class="form-control" rows="3" placeholder="Ví dụ: Nắm vững các khái niệm trọng tâm, luyện đủ bộ đề trắc nghiệm và hoàn thiện Flashcards ôn tập..."></textarea>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem;">
+          <button type="button" class="btn btn-secondary" onclick="app.closeModal('new-goal-modal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">AI Lập lộ trình</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Client Application Scripts -->
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

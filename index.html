@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đang chuyển hướng tới Đăng nhập – StudyMate AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #fafafa;
+      --border-color: #000000;
+      --border-light: #e5e5e5;
+      --text-primary: #000000;
+      --text-muted: #666666;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body {
+      background-color: var(--bg-secondary);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+    .card {
+      background: #ffffff;
+      border: 2px solid var(--border-color);
+      box-shadow: 4px 4px 0px #000000;
+      max-width: 500px;
+      width: 100%;
+      padding: 2.5rem 2rem;
+      text-align: center;
+    }
+    .brand-logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+    }
+    .brand-logo .dot {
+      color: #000000;
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #000000;
+      border-radius: 50%;
+      margin-left: 2px;
+    }
+    .subtitle {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 1.75rem;
+    }
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid var(--border-light);
+      border-top-color: #000000;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1.5rem;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 0.75rem 1rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 2px solid #000000;
+      transition: all 0.15s ease;
+      margin-bottom: 0.75rem;
+    }
+    .btn-primary {
+      background: #000000;
+      color: #ffffff;
+      box-shadow: 2px 2px 0px #666666;
+    }
+    .btn-primary:hover {
+      background: #222222;
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0px #000000;
+    }
+    .btn-outline {
+      background: #ffffff;
+      color: #000000;
+    }
+    .btn-outline:hover {
+      background: var(--bg-secondary);
+    }
+    .info-box {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-light);
+      font-size: 0.8rem;
+      text-align: left;
+      line-height: 1.5;
+    }
+    .info-box strong {
+      display: block;
+      margin-bottom: 0.25rem;
+      color: #000000;
+    }
+    .info-box code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      background: #ffffff;
+      padding: 0.1rem 0.3rem;
+      border: 1px solid var(--border-light);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand-logo">
+      StudyMate AI<span class="dot"></span>
+    </div>
+    <div class="subtitle">Your Personal Intelligent Learning Workspace</div>
+
+    <div class="spinner"></div>
+
+    <p style="font-size: 0.9rem; margin-bottom: 1.5rem;" id="redirect-status">
+      Đang tự động chuyển hướng vào <strong>Trang Đăng nhập</strong>...
+    </p>
+
+    <!-- Direct click buttons in case automatic redirection is blocked -->
+    <a href="http://localhost/?action=login#login" class="btn btn-primary" id="btn-server-login">
+      Vào trang Đăng nhập (XAMPP - localhost) →
+    </a>
+
+    <a href="./public/index.html?action=login#login" class="btn btn-outline" id="btn-public-login">
+      Mở giao diện trực tiếp (public/index.html) →
+    </a>
+
+    <div class="info-box">
+      <strong>Thông tin tài khoản kiểm thử:</strong>
+      • Sinh viên: <code>student@studymate.ai</code> / <code>StudyMate@2026</code><br>
+      • Quản trị viên: <code>admin@studymate.ai</code> / <code>StudyMate@2026</code>
+    </div>
+  </div>
+
+  <script>
+    // Smart redirect logic: supports XAMPP (http://localhost), PHP built-in (8088), and file:///
+    (function() {
+      const xamppTarget = 'http://localhost/?action=login#login';
+      const fallbackPortTarget = 'http://127.0.0.1:8088/?action=login#login';
+      const publicTarget = './public/index.html?action=login#login';
+
+      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+        const path = window.location.pathname || '/';
+        if (path === '/' || path === '/index.html') {
+          window.location.replace('/?action=login#login');
+        } else {
+          window.location.replace(publicTarget);
+        }
+        return;
+      }
+
+      function checkServer(url) {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(function() { controller.abort(); }, 800) : null;
+        return fetch(url, controller ? { signal: controller.signal } : {})
+          .then(function(res) {
+            if (timer) clearTimeout(timer);
+            return res.ok;
+          })
+          .catch(function() {
+            if (timer) clearTimeout(timer);
+            return false;
+          });
+      }
+
+      // Opened from disk (file:///): prefer XAMPP http://localhost, then 8088, then public/index.html
+      checkServer('http://localhost/health').then(function(xamppOk) {
+        if (xamppOk) {
+          window.location.replace(xamppTarget);
+          return;
+        }
+        checkServer('http://127.0.0.1:8088/health').then(function(phpServerOk) {
+          window.location.replace(phpServerOk ? fallbackPortTarget : publicTarget);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

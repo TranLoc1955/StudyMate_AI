@@ -1,0 +1,1 @@
+﻿Hệ điều hành hiện đại quản lý tiến trình bằng cách sử dụng PCB (Process Control Block). PCB lưu trữ trạng thái tiến trình, con trỏ lệnh PC, thanh ghi CPU và thông tin cấp phát bộ nhớ.

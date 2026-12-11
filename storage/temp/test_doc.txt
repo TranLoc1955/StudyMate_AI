@@ -1,0 +1,1 @@
+Chương 3: Cây AVL là cây nhị phân tự cân bằng với độ phức tạp tìm kiếm O(log N).
